@@ -1,3 +1,6 @@
+//importar una api
+import { fetchJoke } from './api.js';
+
 //coger los elementos del DOM necesarios
 const mensaje = document.getElementById("mensaje");
 const barcosColocados = document.getElementById("barcos-colocados");
@@ -15,7 +18,7 @@ let colocados = 0;
 let orientacion = "h";
 
 //tableros
-let tablaJugador= [];
+let tablaJugador = [];
 let tablaEnemiga = [];
 let disparosJugador = [];
 
@@ -122,7 +125,7 @@ const crearTablero = (idTablero, matriz) => {
                     const partesId = casillaUnica.id.split("-");
                     const fila = parseInt(partesId[2]);
                     const columna = parseInt(partesId[3]);
-                    realizarDisparo(fila, columna);
+                    //realizarDisparo(fila, columna);
                 }
             });            
         }
@@ -175,6 +178,21 @@ const crearMatrizDisparos = () => {
     }
     return matriz;
 };
+//mostrar una api
+const showJokes = () => {
+    const jokes = document.createElement("p");
+    jokes.classList.add("mensaje");
+    jokes.id = "jokesChuckNorris";
+    mensaje.after(jokes);
+    fetchJoke(jokes);
+    const phraseJoke = jokes.value;
+    const trimmedJokes = phraseJoke.trim();
+    //crear array para guardar las frases del localestorage de la api
+    let jokesArray = JOSN.parse(localStorage.getItem("localJakes")) || [];
+
+    jokesArray.push(trimmedJokes);
+    localStorage.setItem("localJakes", JSON.stringify(jokesArray));
+}
 
 disparosJugador = crearMatrizDisparos();
 
@@ -198,3 +216,5 @@ botonVertical.addEventListener("click", () => {
 });
 
 crearBarcos();
+//llamar a la funcion donde se crea un p para mostrar los jokes
+showJokes();
