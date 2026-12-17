@@ -22,35 +22,34 @@ let tablaJugador = [];
 let tablaEnemiga = [];
 let disparosJugador = [];
 
-// funciones
-const crearBarcos = () => {
-    const barcos = {
-        carrier: {ship: "Carrier", length: 5, placed: false},
-        battleship: {ship: "Battleship", length: 4, placed: false},
-        destroyer: {ship: "Destroyer", length: 3, placed: false},
-        submarine: {ship: "Submarine", length: 3, placed: false},
-        patrolBoat: {ship: "Patrol Boat", length: 2, placed: false}
-    };
-
-    selectorBarco.addEventListener("change", () => {
-        const valorBarco = selectorBarco.value;
-        const barco = barcos[valorBarco];
-        
-        if (!barco) {
-            barcoSeleccionado = "";
-            mensaje.textContent = "Select a valid ship";
-            return;
-        } else if (barco.placed) {
-            barcoSeleccionado = "";
-            mensaje.textContent = `${barco.ship} has already been selected`;
-            return;
-        }
-        
-        barcoSeleccionado = barco;
-        mensaje.textContent = `You have selected ${barco.ship}`;
-    });
+//barcos
+const barcos = {
+    carrier: {ship: "Carrier", length: 5, placed: false},
+    battleship: {ship: "Battleship", length: 4, placed: false},
+    destroyer: {ship: "Destroyer", length: 3, placed: false},
+    submarine: {ship: "Submarine", length: 3, placed: false},
+    patrolBoat: {ship: "Patrol Boat", length: 2, placed: false}
 };
 
+selectorBarco.addEventListener("change", () => {
+    const valorBarco = selectorBarco.value;
+    const barco = barcos[valorBarco];
+    
+    if (!barco) {
+        barcoSeleccionado = "";
+        mensaje.textContent = "Select a valid ship";
+        return;
+    } else if (barco.placed) {
+        barcoSeleccionado = "";
+        mensaje.textContent = `${barco.ship} has already been selected`;
+        return;
+    }
+    
+    barcoSeleccionado = barco;
+    mensaje.textContent = `You have selected ${barco.ship}`;
+});
+
+//funciones
 const colocarBarco = (longitud, row, column, orientation, matriz) => {
     let casillasOcuapadas = [];
     
@@ -73,6 +72,30 @@ const colocarBarco = (longitud, row, column, orientation, matriz) => {
     }
     return casillasOcuapadas;
 };
+
+const colocarFlotaEnemiga = () => {
+    const barcosEnemigos = structuredClone(barcos);
+    Object.values(barcosEnemigos).forEach(barco => {
+        while (!barco.placed) {
+            const orientacionAleatoria = Math.random() < 0.5 ? "h" : "v";
+            const filaAleatoria = Math.floor(Math.random() * 10);
+            const columnaAleatoria = Math.floor(Math.random() * 10);
+
+            const posicionesEnemigas = colocarBarco(barco.length, filaAleatoria, columnaAleatoria, orientacionAleatoria, tablaEnemiga);
+
+            if (posicionesEnemigas.length > 0) {
+                posicionesEnemigas.forEach(pos => {
+                    tablaEnemiga[pos.row][pos.col] = 1;
+                    /*const celda = document.getElementById(`tablero-enemigo-${pos.row}-${pos.col}`);
+                    celda.classList.add("seleccionada");*/
+
+                });
+                barco.placed = true;
+            }
+        }
+        
+    });
+}
 
 const crearTablero = (idTablero, matriz) => {
     const tablero = document.getElementById(idTablero);
@@ -105,7 +128,7 @@ const crearTablero = (idTablero, matriz) => {
                             const celda = document.getElementById(`${idTablero}-${pos.row}-${pos.col}`);
                             celda.classList.add("seleccionada");
                         });
-                        
+
                         const opcionSelecionada = selectorBarco.querySelector(`option[value="${selectorBarco.value}"]`);
                         if (opcionSelecionada) {
                             opcionSelecionada.disabled = true;
@@ -121,11 +144,10 @@ const crearTablero = (idTablero, matriz) => {
                 }
 
                 if (idTablero === "tablero-enemigo") {
-                    casillaSeleccionada = casillaUnica;
+                    /*casillaSeleccionada = casillaUnica;
                     const partesId = casillaUnica.id.split("-");
                     const fila = parseInt(partesId[2]);
-                    const columna = parseInt(partesId[3]);
-                    //realizarDisparo(fila, columna);
+                    const columna = parseInt(partesId[3]);*/
                 }
             });            
         }
@@ -186,9 +208,9 @@ const showJokes = () => {
     mensaje.after(jokes);
     fetchJoke(jokes);
     const phraseJoke = jokes.value;
-    const trimmedJokes = phraseJoke.trim();
+    const trimmedJokes = phraseJoke;
     //crear array para guardar las frases del localestorage de la api
-    let jokesArray = JOSN.parse(localStorage.getItem("localJakes")) || [];
+    let jokesArray = JSON.parse(localStorage.getItem("localJakes")) || [];
 
     jokesArray.push(trimmedJokes);
     localStorage.setItem("localJakes", JSON.stringify(jokesArray));
@@ -199,6 +221,8 @@ disparosJugador = crearMatrizDisparos();
 //lamar a las funciones para crear los tableros
 crearTablero("tablero-jugador", tablaJugador);
 crearTablero("tablero-enemigo", tablaEnemiga);
+console.log(colocados);
+colocarFlotaEnemiga();
 
 //añadir eventos en los botones
 botonHorizontal.addEventListener("click", () => {
@@ -215,6 +239,6 @@ botonVertical.addEventListener("click", () => {
     orientacion = "v";
 });
 
-crearBarcos();
+//crearBarcos(barcos);
 //llamar a la funcion donde se crea un p para mostrar los jokes
 showJokes();
