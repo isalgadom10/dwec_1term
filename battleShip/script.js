@@ -9,6 +9,7 @@ const nuevoJuego = document.getElementById("nuevo-juego");
 const selectorBarco = document.getElementById("selector-barco");
 const botonHorizontal = document.getElementById("horizontal");
 const botonVertical = document.getElementById("vertical");
+const botonEmpezar = document.getElementById("empezarPartida");
 
 //variables de estado globales
 let casillaSeleccionada = "";
@@ -16,20 +17,25 @@ let barcoSeleccionado = "";
 let disparos = 0;
 let colocados = 0;
 let orientacion = "h";
+let turno = "jugador";
 
 //tableros
 let tablaJugador = [];
 let tablaEnemiga = [];
+
 let disparosJugador = [];
+let disparosEnemigos = [];
 
 //barcos
 const barcos = {
-    carrier: {ship: "Carrier", length: 5, placed: false},
-    battleship: {ship: "Battleship", length: 4, placed: false},
-    destroyer: {ship: "Destroyer", length: 3, placed: false},
-    submarine: {ship: "Submarine", length: 3, placed: false},
-    patrolBoat: {ship: "Patrol Boat", length: 2, placed: false}
+    carrier: {ship: "Carrier", length: 5, placed: false, casillas: [], impactos: 0, hundido: false},
+    battleship: {ship: "Battleship", length: 4, placed: false, casillas: [], impactos: 0, hundido: false},
+    destroyer: {ship: "Destroyer", length: 3, placed: false, casillas: [], impactos: 0, hundido: false},
+    submarine: {ship: "Submarine", length: 3, placed: false, casillas: [], impactos: 0, hundido: false},
+    patrolBoat: {ship: "Patrol Boat", length: 2, placed: false, casillas: [], impactos: 0, hundido: false}
 };
+//clonar barcos
+const barcosEnemigos = structuredClone(barcos);
 
 selectorBarco.addEventListener("change", () => {
     const valorBarco = selectorBarco.value;
@@ -49,9 +55,13 @@ selectorBarco.addEventListener("change", () => {
     mensaje.textContent = `You have selected ${barco.ship}`;
 });
 
+botonEmpezar.addEventListener("click", () => {
+    
+});
+
 //funciones
 const colocarBarco = (longitud, row, column, orientation, matriz) => {
-    let casillasOcuapadas = [];
+    let casillasOcupadas = [];
     
     const filaInicial = parseInt(row);
     const columnaInicial = parseInt(column);
@@ -67,14 +77,13 @@ const colocarBarco = (longitud, row, column, orientation, matriz) => {
             mensaje.textContent = "Cannot overlap ships! Choose another position";
             return [];
         } else {
-            casillasOcuapadas.push({row: fila, col: columna});
+            casillasOcupadas.push({row: fila, col: columna});
         }
     }
-    return casillasOcuapadas;
+    return casillasOcupadas;
 };
 
 const colocarFlotaEnemiga = () => {
-    const barcosEnemigos = structuredClone(barcos);
     Object.values(barcosEnemigos).forEach(barco => {
         while (!barco.placed) {
             const orientacionAleatoria = Math.random() < 0.5 ? "h" : "v";
@@ -86,15 +95,15 @@ const colocarFlotaEnemiga = () => {
             if (posicionesEnemigas.length > 0) {
                 posicionesEnemigas.forEach(pos => {
                     tablaEnemiga[pos.row][pos.col] = 1;
-                    /*const celda = document.getElementById(`tablero-enemigo-${pos.row}-${pos.col}`);
-                    celda.classList.add("seleccionada");*/
-
+                    const celda = document.getElementById(`tablero-enemigo-${pos.row}-${pos.col}`);
+                    celda.classList.add("seleccionada");
                 });
                 barco.placed = true;
+                barco.casillas = posicionesEnemigas;
             }
         }
-        
     });
+    console.log(barcosEnemigos);
 }
 
 const crearTablero = (idTablero, matriz) => {
@@ -134,6 +143,7 @@ const crearTablero = (idTablero, matriz) => {
                             opcionSelecionada.disabled = true;
                         }
                         
+                        barcoSeleccionado.casillas = posiciones;
                         barcoSeleccionado.placed = true;
                         barcoSeleccionado = "";
                         selectorBarco.value = "";
@@ -153,6 +163,7 @@ const crearTablero = (idTablero, matriz) => {
         }
         matriz.push(fila);
     }
+    console.log(barcos);
     return tablero;
 };
 
@@ -216,12 +227,13 @@ const showJokes = () => {
     localStorage.setItem("localJakes", JSON.stringify(jokesArray));
 }
 
+//crear matrices de disparos
 disparosJugador = crearMatrizDisparos();
+disparosEnemigos = crearMatrizDisparos();
 
 //lamar a las funciones para crear los tableros
 crearTablero("tablero-jugador", tablaJugador);
 crearTablero("tablero-enemigo", tablaEnemiga);
-console.log(colocados);
 colocarFlotaEnemiga();
 
 //añadir eventos en los botones
